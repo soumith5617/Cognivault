@@ -1,18 +1,13 @@
-# Default deployment: GHCR image, SQLite on a named volume.
-#   cp .env.example .env   # then set BASIC_AUTH_PASSWORD and CREDENTIAL_ENCRYPTION_KEY
-#   docker compose up -d
-#
-# gocron is an in-process scheduler: run exactly one replica.
 services:
   hindsight-ingestion:
     image: ghcr.io/nyrest/hindsight-ingestion:latest
     restart: unless-stopped
+
     environment:
       DB_TYPE: sqlite
       DB_DSN: /data/hindsight-ingestion.db
 
       BASIC_AUTH_USERNAME: ${BASIC_AUTH_USERNAME:-admin}
-      # Required unless DISABLE_AUTH=true (the app refuses to start otherwise).
       BASIC_AUTH_PASSWORD: ${BASIC_AUTH_PASSWORD:-}
       DISABLE_AUTH: ${DISABLE_AUTH:-false}
 
@@ -20,13 +15,18 @@ services:
 
       PUBLIC_URL: ${PUBLIC_URL:-}
       LOG_LEVEL: ${LOG_LEVEL:-info}
-      TZ:
+      TZ: ${TZ:-Asia/Kolkata}
+
     volumes:
       - hindsight-ingestion-data:/data
+      - ./business-data:/sources/documents:ro
+
     ports:
       - "8080:8080"
+
     deploy:
       replicas: 1
+
     stop_grace_period: 40s
 
 volumes:
